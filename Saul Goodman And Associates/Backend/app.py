@@ -152,7 +152,7 @@ def workout():
 @app.route("/checkout.html")
 def checkout():
     membership_type = request.args.get("membership")
-    return jsonify({"membershipType" : membership_type})
+    return app.send_static_file("HTML/checkout.html")
 
 
 

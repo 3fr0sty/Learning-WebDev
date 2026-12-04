@@ -11,9 +11,9 @@
         <main class="content checkout-page">
             <h1>Checkout</h1>
             <p class="checkout-intro">Choose your membership and enter your contact details to continue.</p>
-            <form class="form-card checkout-form" action="/create-checkout-session" method="POST">
+            <form id="checkout-form" class="form-card checkout-form" action="/create-checkout-session" method="POST">
                 <label for="membership">Membership</label>
-                <select id="membership" name="membership" required>
+                <select id="membership" v-model="membership" name="membership" required>
                     <option value="" selected disabled>Choose a membership</option>
                     <option value="basic">Basic - £24.99/month</option>
                     <option value="gold">Gold - £34.99/month</option>
@@ -31,5 +31,7 @@
             </form>
             <p class="checkout-back"><a href="memberships.html">Back to memberships</a></p>
         </main>
+        <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+        <script src="../JS/checkout.js"></script>
     </body>
 </html>
