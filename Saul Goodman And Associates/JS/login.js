@@ -3,7 +3,7 @@ const { createApp } = Vue;
 createApp({
     data() {
         return {
-            username: "",
+            email: "",
             password: "",
             message: ""
         };
@@ -13,7 +13,7 @@ createApp({
         async login() {
             const formData = new FormData();
 
-            formData.append("username", this.username);
+            formData.append("email", this.email);
             formData.append("password", this.password);
 
             const response = await fetch("/login.html", {

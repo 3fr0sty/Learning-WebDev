@@ -16,10 +16,17 @@ DATABASE = Path(__file__).parent / "website.db"
 
 def init_db():
     # Creates the users table on startup if it doesn't already exist.
-    # UNIQUE on name means SQLite will refuse a duplicate username (raises IntegrityError).
+    # UNIQUE on name/email prevents duplicate accounts (raises IntegrityError).
     conn = sqlite3.connect(DATABASE)
     cursor = conn.cursor()
-    cursor.execute("CREATE TABLE IF NOT EXISTS users (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL UNIQUE, password TEXT NOT NULL)")
+    cursor.execute("CREATE TABLE IF NOT EXISTS users (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL UNIQUE, password TEXT NOT NULL, first_name TEXT, last_name TEXT, email TEXT)")
+    for column in ("first_name", "last_name", "email"):
+        try:
+            cursor.execute(f"ALTER TABLE users ADD COLUMN {column} TEXT")
+        except sqlite3.OperationalError:
+            # Raised if the column already exists, which is fine
+            pass
+    cursor.execute("CREATE UNIQUE INDEX IF NOT EXISTS idx_users_email ON users(email)")
     conn.commit()
     conn.close()
 
@@ -60,27 +67,25 @@ def loginPage():
 @app.route("/login.html",methods=["POST"])
 def login():
     # request.form pulls values by each <input>'s "name" attribute
-    username = request.form.get("username")
+    email = (request.form.get("email") or "").strip().lower()
     password = request.form.get("password")
 
-
-
-    if not username or not password:
-        return jsonify({"success": False, "message": "Please enter a username and password"}),400
+    if not email or not password:
+        return jsonify({"success": False, "message": "Please enter your email and password"}),400
 
     conn = sqlite3.connect(DATABASE)
     cursor = conn.cursor()
     # ?, ? placeholders keep raw user input out of the SQL string (prevents SQL injection)
-    cursor.execute("SELECT * FROM users WHERE name = ?", (username,))
-    user = cursor.fetchone()  # None if no matching row, otherwise a tuple of (id, name, password)
+    cursor.execute("SELECT id, name, first_name, email, password FROM users WHERE lower(email) = ? OR lower(name) = ?", (email, email))
+    user = cursor.fetchone()
     conn.close()
 
-
-    if user and check_password_hash(user[2],password):
-        session["username"] = username
-        return jsonify({"success": True, "message": "Welcome, " + user[1]}),200
+    if user and check_password_hash(user[4], password):
+        session["username"] = user[3] or user[1]
+        display_name = user[2] or user[3] or user[1]
+        return jsonify({"success": True, "message": "Welcome, " + display_name}),200
     else:
-        return jsonify({"success": False, "message": "Incorrect username or password"}),400
+        return jsonify({"success": False, "message": "Incorrect email or password"}),400
 
 @app.route("/signup.html")
 def signupPage():
@@ -92,8 +97,69 @@ def membershipsPage():
 
 @app.route("/whoami")
 def whoami():
-    username = session.get("username")
-    return jsonify({"logged_in_as" : username})
+    user_key = session.get("username")
+    first_name = None
+    if user_key:
+        conn = sqlite3.connect(DATABASE)
+        cursor = conn.cursor()
+        cursor.execute(
+            "SELECT first_name FROM users WHERE lower(email) = lower(?) OR lower(name) = lower(?)",
+            (user_key, user_key),
+        )
+        row = cursor.fetchone()
+        conn.close()
+        if row:
+            first_name = row[0]
+    return jsonify({"logged_in_as": user_key, "first_name": first_name})
+
+@app.route("/account-information", methods=["GET"])
+def get_account_information():
+    user_key = session.get("username")
+    if not user_key:
+        return jsonify({"success": False, "message": "Not logged in"}), 401
+
+    conn = sqlite3.connect(DATABASE)
+    cursor = conn.cursor()
+    cursor.execute("SELECT first_name, last_name, email FROM users WHERE lower(email) = lower(?) OR lower(name) = lower(?)", (user_key, user_key))
+    user_info = cursor.fetchone()
+    conn.close()
+    if not user_info:
+        return jsonify({"success": False, "message": "User not found"}), 404
+
+    return jsonify({
+        "success": True,
+        "first_name": user_info[0] or "",
+        "last_name": user_info[1] or "",
+        "email": user_info[2] or "",
+    })
+
+@app.route("/account-information", methods=["POST"])
+def update_account_information():
+    user_key = session.get("username")
+    if not user_key:
+        return jsonify({"success": False, "message": "Not logged in"}), 401
+
+    first_name = (request.form.get("first_name") or "").strip()
+    last_name = (request.form.get("last_name") or "").strip()
+    email = (request.form.get("email") or "").strip().lower()
+
+    if not first_name or not last_name or not email:
+        return jsonify({"success": False, "message": "First name, last name, and email are required"}), 400
+
+    conn = sqlite3.connect(DATABASE)
+    cursor = conn.cursor()
+    try:
+        cursor.execute(
+            "UPDATE users SET first_name = ?, last_name = ?, email = ?, name = ? WHERE lower(email) = lower(?) OR lower(name) = lower(?)",
+            (first_name, last_name, email, email, user_key, user_key),
+        )
+        conn.commit()
+        conn.close()
+        session["username"] = email
+        return jsonify({"success": True, "message": "Account information updated!"})
+    except sqlite3.IntegrityError:
+        conn.close()
+        return jsonify({"success": False, "message": "That email is already in use"}), 409
 
 # --- Signup: inserts a new user, and handles the case where the username is taken ---
 
@@ -111,14 +177,15 @@ def checkPass(password):
         return False, "Password must contain at least one special character"
     return True, ""
 
-
 @app.route("/signup.html",methods=["POST"])
 def signup():
-    username = request.form.get("username")
+    first_name = (request.form.get("first_name") or "").strip()
+    last_name = (request.form.get("last_name") or "").strip()
+    email = (request.form.get("email") or "").strip().lower()
     password = request.form.get("password")
 
-    if not username or not password:
-        return jsonify({"success": False, "message": "Username and password are required"}),400
+    if not first_name or not last_name or not email or not password:
+        return jsonify({"success": False, "message": "First name, last name, email, and password are required"}),400
 
     if checkPass(password)[0] == False:
         return jsonify({"success": False, "message": checkPass(password)[1]}),400
@@ -128,15 +195,17 @@ def signup():
     conn = sqlite3.connect(DATABASE)
     cursor = conn.cursor()
     try:
-        cursor.execute("INSERT INTO users (name,password) VALUES (?,?)", (username,hashedPassword))
+        cursor.execute(
+            "INSERT INTO users (name, first_name, last_name, email, password) VALUES (?,?,?,?,?)",
+            (email, first_name, last_name, email, hashedPassword),
+        )
         conn.commit()
         conn.close()
         return jsonify({"success": True, "message": "Account created successfully, please log in"})
     except sqlite3.IntegrityError:
-        # Raised when the UNIQUE constraint on "name" is violated (username already exists)
+        # Raised when the UNIQUE constraint on "email"/"name" is violated
         conn.close()
-        return jsonify({"success": False, "message": "Username already in use"}),409
-
+        return jsonify({"success": False, "message": "An account with this email already exists"}),409
 
 @app.route("/signout")
 def signOut():
@@ -149,13 +218,16 @@ def workout():
         return redirect("/")
     return app.send_static_file("HTML/workout.html")
 
+@app.route("/account-settings.html")
+def account_settings():
+    if not session.get("username"):
+        return redirect("/")
+    return app.send_static_file("HTML/account-settings.html")
+
 @app.route("/checkout.html")
 def checkout():
     membership_type = request.args.get("membership")
     return app.send_static_file("HTML/checkout.html")
-
-
-
 
 if __name__== "__main__":
     init_db()  # make sure the table exists before the server starts accepting requests
