@@ -283,6 +283,10 @@ def update_account_information():
         conn.close()
         return jsonify({"success": False, "message": "That email is already in use"}), 409
 
+# =============================================================================
+# Admin Route
+# =============================================================================
+
 @app.route("/admin")
 def admin():
     isAdmin = "harryray2009@gmail.com"
@@ -290,6 +294,21 @@ def admin():
         return app.send_static_file("HTML/admin.html")
     else:
         return redirect("/")
+
+@app.route("/admin/users", methods=["GET"])
+def get_all_users():
+    isAdmin = "harryray2009@gmail.com"
+    if session.get("username") != isAdmin:
+        return jsonify({"success": False, "message": "Unauthorized"}), 403
+
+    conn = sqlite3.connect(DATABASE)
+    cursor = conn.cursor()
+    cursor.execute("SELECT first_name, last_name, email FROM users")
+    rows = cursor.fetchall()
+    conn.close()
+
+    users = [{"first_name": row[0], "last_name": row[1], "email": row[2]} for row in rows]
+    return jsonify({"success": True, "users": users})
 
 # =============================================================================
 # Start Server

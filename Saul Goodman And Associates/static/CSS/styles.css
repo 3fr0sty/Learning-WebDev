@@ -473,3 +473,20 @@ header nav ul a:focus-visible {
         margin-inline: 0;
     }
 }
+
+/* ==========================================================================
+   Admin Page
+   ========================================================================== */
+
+.userInfoCard {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    width: min(100%, 420px);
+    margin-inline: auto;
+    padding: clamp(1.25rem, 4vw, 2rem);
+    border-radius: 6px;
+    background-color: var(--color-primary);
+    color: var(--color-card-text);
+    text-shadow: none;
+}
