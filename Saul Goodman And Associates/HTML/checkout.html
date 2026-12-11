@@ -11,6 +11,7 @@
         <main class="content checkout-page">
             <h1>Checkout</h1>
             <p class="checkout-intro">Choose your membership and enter your contact details to continue.</p>
+
             <form id="checkout-form" class="form-card checkout-form" action="/create-checkout-session" method="POST">
                 <label for="membership">Membership</label>
                 <select id="membership" v-model="membership" name="membership" required>
@@ -27,10 +28,12 @@
                 <input type="email" id="email" name="email" autocomplete="email" required>
 
                 <p class="checkout-note">Payment details will be entered on the secure payment provider's page.</p>
-                <button type="submit">Continue to secure payment</button>
+                <button type="submit" @click.prevent="handleCheckout">Continue to secure payment</button>
             </form>
+
             <p class="checkout-back"><a href="memberships.html">Back to memberships</a></p>
         </main>
+
         <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
         <script src="../JS/checkout.js"></script>
     </body>

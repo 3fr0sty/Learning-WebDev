@@ -10,9 +10,14 @@
     </head>
     <body>
         <header>
-            <a class="brand" href="index.html"><img src="../images/ToKa Fitness Logo.svg" alt=""><h1>ToKa Fitness</h1></a>
-            <button class="menu-toggle" type="button" aria-controls="navbar" aria-expanded="false" aria-label="Open menu"><span></span><span></span><span></span></button>
-            <nav id="navbar"> 
+            <a class="brand" href="index.html">
+                <img src="../images/ToKa Fitness Logo.svg" alt="">
+                <h1>ToKa Fitness</h1>
+            </a>
+            <button class="menu-toggle" type="button" aria-controls="navbar" aria-expanded="false" aria-label="Open menu">
+                <span></span><span></span><span></span>
+            </button>
+            <nav id="navbar">
                 <ul>
                     <li><a href="index.html">Home</a></li>
                     <li><a href="about.html">About</a></li>
@@ -26,6 +31,7 @@
                 </ul>
             </nav>
         </header>
+
         <div class="content">
             <h1>Contact</h1>
             <div class="listone">
@@ -35,6 +41,7 @@
                     <li>Questions about workouts, tracking or your account? Get in touch and we will help.</li>
                 </ul>
             </div>
+
             <form id="contactForm" class="get_in_touch form-card">
                 <label for="name">Name</label>
                 <input type="text" id="name" name="name" placeholder="Your name">
@@ -49,9 +56,9 @@
                 <p id="formMessage" hidden></p>
             </form>
         </div>
+
         <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
-        <script src="../JS/workouts.js"></script>
-        <script src="../JS/scripts.js"></script>
-    <script src="../JS/menu.js"></script>
+        <script src="../JS/navbar.js"></script>
+        <script src="../JS/contact.js"></script>
     </body>
 </html>

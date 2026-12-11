@@ -1,3 +1,5 @@
+// Login page: submit email and password to /login.html.
+
 const { createApp } = Vue;
 
 createApp({
@@ -12,7 +14,6 @@ createApp({
     methods: {
         async login() {
             const formData = new FormData();
-
             formData.append("email", this.email);
             formData.append("password", this.password);
 
@@ -22,7 +23,6 @@ createApp({
             });
 
             const data = await response.json();
-
             this.message = data.message;
 
             if (data.success) {

@@ -5,13 +5,18 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta charset="UTF-8">
         <meta name="description" content="ToKa Fitness">
-        <meta name="keywords" content="ToKa, Fitness, Calorie Tracker">                                                                                                                                                                                                                                                                                                                                                 
+        <meta name="keywords" content="ToKa, Fitness, Calorie Tracker">
         <link rel="stylesheet" href="../CSS/styles.css">
     </head>
     <body>
         <header>
-            <a class="brand" href="index.html"><img src="../images/ToKa Fitness Logo.svg" alt=""><h1>ToKa Fitness</h1></a>
-            <button class="menu-toggle" type="button" aria-controls="navbar" aria-expanded="false" aria-label="Open menu"><span></span><span></span><span></span></button>
+            <a class="brand" href="index.html">
+                <img src="../images/ToKa Fitness Logo.svg" alt="">
+                <h1>ToKa Fitness</h1>
+            </a>
+            <button class="menu-toggle" type="button" aria-controls="navbar" aria-expanded="false" aria-label="Open menu">
+                <span></span><span></span><span></span>
+            </button>
             <nav id="navbar">
                 <ul>
                     <li><a href="index.html">Home</a></li>
@@ -26,6 +31,7 @@
                 </ul>
             </nav>
         </header>
+
         <div class="content">
             <h1>Create an Account</h1>
             <form id="signupForm" class="signup_box form-card" method="POST">
@@ -48,9 +54,9 @@
                 <p id="signupMessage" hidden></p>
             </form>
         </div>
+
         <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
-        <script src="../JS/workouts.js"></script>
-        <script src="../JS/scripts.js"></script>
-    <script src="../JS/menu.js"></script>
+        <script src="../JS/navbar.js"></script>
+        <script src="../JS/signup.js"></script>
     </body>
 </html>

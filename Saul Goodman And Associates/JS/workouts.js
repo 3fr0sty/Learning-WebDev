@@ -1,29 +1,22 @@
-const { createApp } = Vue;
+// Workouts page: display and manage the user's workouts.
 
-createApp({
-    data() {
-        return {
-            username: null
-        };
-    },
+if (document.getElementById("workoutsApp")) {
+    Vue.createApp({
+        data() {
+            return {
+                workoutList: [
+                    "Left day",
+                    "Neck and eyelids",
+                    "Glutes and right heel workout",
+                    "Mega rest day"
+                ],
+                newWorkout: ""
+            };
+        },
 
-    async mounted(){
-        const response = await fetch("/whoami")
-        const data = await response.json()
-        this.username = data.logged_in_as;
-    }
-}).mount("#navbar")
-
-createApp({
-    data() {
-        return {
-            workoutList: ["Left day", "Neck and eyelids", "Glutes and right heel workout", "Mega rest day"],
-            newWorkout: "",
-            methods: {
-                addWorkout() {
-                    
-                }
+        methods: {
+            addWorkout() {
             }
         }
-    }
-}).mount(".content")
+    }).mount("#workoutsApp");
+}

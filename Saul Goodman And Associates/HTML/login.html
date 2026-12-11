@@ -10,8 +10,13 @@
     </head>
     <body>
         <header>
-            <a class="brand" href="index.html"><img src="../images/ToKa Fitness Logo.svg" alt=""><h1>ToKa Fitness</h1></a>
-            <button class="menu-toggle" type="button" aria-controls="navbar" aria-expanded="false" aria-label="Open menu"><span></span><span></span><span></span></button>
+            <a class="brand" href="index.html">
+                <img src="../images/ToKa Fitness Logo.svg" alt="">
+                <h1>ToKa Fitness</h1>
+            </a>
+            <button class="menu-toggle" type="button" aria-controls="navbar" aria-expanded="false" aria-label="Open menu">
+                <span></span><span></span><span></span>
+            </button>
             <nav id="navbar">
                 <ul>
                     <li><a href="index.html">Home</a></li>
@@ -26,6 +31,7 @@
                 </ul>
             </nav>
         </header>
+
         <div id="loginApp" class="content">
             <h1>Login</h1>
             <form class="login_box form-card" @submit.prevent="login">
@@ -36,16 +42,18 @@
                 <input v-model="password" type="password" id="password" name="password" placeholder="Your password">
 
                 <button type="submit">Log In</button>
+                <p>Don't have an account? <a id="noAccountText" href="signup.html">Sign up</a></p>
                 <p v-if="message">{{ message }}</p>
             </form>
         </div>
+
         <div class="already_logged_in">
-            <h1 id="alreadyLoggedInMessage"></h1>
+            <h1 hidden id="alreadyLoggedInMessage"></h1>
             <p><a href="/signout" id="signOutAlreadyLoggedIn">Sign Out</a></p>
         </div>
+
         <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+        <script src="../JS/navbar.js"></script>
         <script src="../JS/login.js"></script>
-        <script src="../JS/workouts.js"></script>
-    <script src="../JS/menu.js"></script>
     </body>
 </html>

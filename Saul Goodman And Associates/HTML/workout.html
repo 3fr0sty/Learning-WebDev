@@ -10,24 +10,29 @@
     </head>
     <body>
         <header>
-            <a class="brand" href="index.html"><img src="../images/ToKa Fitness Logo.svg" alt=""><h1>ToKa Fitness</h1></a>
-            <button class="menu-toggle" type="button" aria-controls="navbar" aria-expanded="false" aria-label="Open menu"><span></span><span></span><span></span></button>
+            <a class="brand" href="index.html">
+                <img src="../images/ToKa Fitness Logo.svg" alt="">
+                <h1>ToKa Fitness</h1>
+            </a>
+            <button class="menu-toggle" type="button" aria-controls="navbar" aria-expanded="false" aria-label="Open menu">
+                <span></span><span></span><span></span>
+            </button>
             <nav id="navbar">
                 <ul>
                     <li><a href="index.html">Home</a></li>
                     <li><a href="about.html">About</a></li>
                     <li><a href="contact.html">Contact</a></li>
                     <li><a href="memberships.html">Memberships</a></li>
-                    <li v-if="username" ><a href="workout.html">Workouts</a></li>
+                    <li v-if="username"><a href="workout.html">Workouts</a></li>
                     <li v-if="username"><a href="account-settings.html">Account Settings</a></li>
                     <li id="signupItem"><a href="signup.html">Signup</a></li>
                     <li><a href="login.html" id="loginLink">Login</a></li>
                     <li id="signOutItem" hidden><a href="index.html" id="signOut">Sign Out</a></li>
                 </ul>
             </nav>
-        </div>
         </header>
-        <div class="content">
+
+        <div id="workoutsApp" class="content">
             <h1>Workouts</h1>
             <div class="listone">
                 <h3>List of workouts</h3>
@@ -36,9 +41,9 @@
                 </ul>
             </div>
         </div>
-        <script src="../JS/scripts.js"></script>
+
         <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+        <script src="../JS/navbar.js"></script>
         <script src="../JS/workouts.js"></script>
-    <script src="../JS/menu.js"></script>
     </body>
 </html>
