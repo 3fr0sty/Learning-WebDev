@@ -356,6 +356,7 @@ header nav ul a:focus-visible {
     padding: 1.5em;
     width: 100%;
     min-height: 400px;
+    max-height: 400px;
 }
 
 .membership_plan p {

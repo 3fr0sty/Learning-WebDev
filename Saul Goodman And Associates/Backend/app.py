@@ -13,7 +13,7 @@ from werkzeug.security import check_password_hash, generate_password_hash
 load_dotenv()
 
 # static_folder=".." lets Flask serve files from the project root (HTML/, CSS/, JS/, images/)
-app = Flask(__name__, static_folder="..", static_url_path="")
+app = Flask(__name__, static_folder="../static", static_url_path="")
 app.secret_key = os.environ.get("SECRET_KEY")
 
 # Absolute path to the DB file, so it works no matter what folder you run "python app.py" from
@@ -171,6 +171,7 @@ def signup():
     last_name = (request.form.get("last_name") or "").strip()
     email = (request.form.get("email") or "").strip().lower()
     password = request.form.get("password")
+    
 
     if not first_name or not last_name or not email or not password:
         return jsonify({"success": False, "message": "First name, last name, email, and password are required"}), 400
@@ -282,6 +283,13 @@ def update_account_information():
         conn.close()
         return jsonify({"success": False, "message": "That email is already in use"}), 409
 
+@app.route("/admin")
+def admin():
+    isAdmin = "harryray2009@gmail.com"
+    if session.get("username") == isAdmin:
+        return app.send_static_file("HTML/admin.html")
+    else:
+        return redirect("/")
 
 # =============================================================================
 # Start Server
